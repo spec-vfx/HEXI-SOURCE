@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('hexiBetaUnlocked') !== 'true') {
+      window.location.replace('uhoh.html');
+    }
+  } catch(e) {
+    window.location.replace('uhoh.html');
+  }
+})();
+</script>
+
+    <script>(function(){if(!localStorage.getItem("hexi_username")){window.location.href="login.html";}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hexi - Parts Builder</title>
+    <script>
+        // Catches ANY error anywhere on this page, the instant it happens —
+        // not just CDN failures. Without this, one thrown error partway
+        // through setup leaves the player stuck on the loading screen
+        // forever with no feedback. Registered first, before anything else
+        // on the page can possibly fail.
+        window.__hexiLoadErrors = [];
+        window.__hexiShowLoadErrorNow = function (message) {
+            window.__hexiLoadErrors.push(message);
+            if (window.hexiShowLoadError) window.hexiShowLoadError(message);
+        };
+        window.addEventListener('error', function (e) {
+            var msg = (e && e.message) ? e.message : 'Unknown script error';
+            if (e && e.filename) msg += ' (' + e.filename.split('/').pop() + (e.lineno ? ':' + e.lineno : '') + ')';
+            window.__hexiShowLoadErrorNow(msg);
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+            var reason = e && e.reason;
+            var msg = (reason && reason.message) ? reason.message : String(reason);
+            window.__hexiShowLoadErrorNow(msg);
+        });
+    </script>
+    <link rel="icon" type="image/png" href="/hexi-new-logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #89cff0;
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDI0IDIyIj4KICA8cG9seWdvbiBwb2ludHM9IjUsMyA1LDE5IDE3LDEzIiBmaWxsPSJyZ2JhKDAsMCwwLDAuNCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIsMikiLz4KICA8cG9seWdvbiBwb2ludHM9IjUsMyA1LDE5IDE3LDEzIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxMTExMTEiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=') 5 3, auto;
+        }
+    body:active {
+        cursor: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDI0IDIyIj4KICA8cG9seWdvbiBwb2ludHM9IjUsMyA1LDE5IDE3LDEzIiBmaWxsPSJyZ2JhKDAsMCwwLDAuNCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIsMikiLz4KICA8cG9seWdvbiBwb2ludHM9IjUsMyA1LDE5IDE3LDEzIiBmaWxsPSIjZmZlMjhhIiBzdHJva2U9IiMxMTExMTEiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=') 5 3, pointer;
+    }
+    input, textarea {
+        cursor: text;
+    }
+    input:hover, textarea:hover {
+        outline: 2px solid rgba(255, 255, 255, 0.6);
+        outline-offset: 1px;
+    }
+
+        #game-topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: rgba(20, 20, 22, 0.75);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            box-sizing: border-box;
+            z-index: 500;
+        }
+        #game-topbar .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        #game-topbar .topbar-icon-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            opacity: 0.9;
+            transition: opacity 0.15s;
+        }
+        #game-topbar .topbar-icon-btn:hover { opacity: 1; }
+        #game-topbar .topbar-icon-btn:active { transform: scale(0.94); }
+        #game-topbar .topbar-icon-btn svg { display: block; }
+        #chat-toggle-btn .chat-unread-dot {
+            display: none;
+            position: absolute;
+            top: -2px;
+            right: -3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff4d4d;
+            border: 1px solid #130000;
+        }
+        #chat-toggle-btn.has-unread .chat-unread-dot {
+            display: block;
+        }
+        #topbar-username {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        #chat-panel {
+            display: none;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 340px;
+            background: rgba(20, 20, 22, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            z-index: 300;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            flex-direction: column;
+        }
+        #chat-panel.open {
+            display: flex;
+        }
+        #chat-header {
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        #chat-close-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            line-height: 1;
+            padding: 4px;
+            margin: -4px;
+            cursor: pointer;
+        }
+        #chat-messages {
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            height: 160px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .chat-message {
+            font-size: 12.5px;
+            line-height: 1.35;
+            color: #f0f0f0;
+            word-wrap: break-word;
+        }
+        .chat-message .chat-name {
+            font-weight: 500;
+        }
+        .chat-message.chat-system {
+            color: #b8b8bd;
+            font-style: italic;
+        }
+        #chat-input-row {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            margin: 0;
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        #chat-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 400;
+            padding: 8px 10px;
+            outline: none;
+        }
+        #chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        #chat-send-btn {
+            background: transparent;
+            border: none;
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0;
+            color: #ffffff;
+            width: 38px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        #chat-send-btn svg { display: block; }
+        #chat-send-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        #chat-quick-row {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            padding: 8px 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .chat-quick-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 4px;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 7.5px;
+            line-height: 1.1;
+            font-weight: 400;
+            padding: 3px 2px;
+            height: 20px;
+            cursor: pointer;
+            transition: background 0.15s;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .chat-quick-btn:hover { background: rgba(255, 255, 255, 0.2); }
+        .chat-quick-btn:active { transform: scale(0.96); }
+
+        /* --- Speech bubbles that float above a player's head when they chat --- */
+        #speech-bubbles-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+        .speech-bubble {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            max-width: 200px;
+            padding: 7px 12px;
+            background: #ffffff;
+            color: #1a1a1a;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.3;
+            text-align: center;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            pointer-events: none;
+            will-change: left, top;
+        }
+        .speech-bubble.visible {
+            opacity: 1;
+        }
+        .speech-bubble.offscreen {
+            opacity: 0 !important;
+        }
+        /* The little pointer sticking out of the bottom of the bubble */
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            transform: translateX(-50%);
+            border-width: 7px 6px 0 6px;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+        }
+
+        #leaderboard {
+            position: absolute;
+            top: 44px;
+            right: 4px;
+            width: 150px;
+            background: rgba(20, 20, 22, 0.75);
+            border: none;
+            border-radius: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            z-index: 300;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+        #leaderboard-list {
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .leaderboard-entry {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 400;
+            padding-top: 4px;
+        }
+        .leaderboard-entry:first-child {
+            padding-top: 0;
+            border-top: none;
+        }
+        .leaderboard-entry:not(:first-child) {
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        .leaderboard-entry .leaderboard-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #zoom-controls {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 10;
+        }
+        .zoom-btn {
+            background: rgba(20, 20, 22, 0.75);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 28px;
+            height: 28px;
+            border-radius: 0;
+            font-size: 14px;
+            font-weight: 300;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: background 0.15s, transform 0.1s, border-color 0.15s;
+        }
+        .zoom-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .zoom-btn:active { 
+            transform: scale(0.92); 
+        }
+
+        #mobile-controls {
+            display: none;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+        #joystick-base {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #joystick-stick {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(0px, 0px);
+        }
+        #jump-btn {
+            position: absolute;
+            bottom: 50px;
+            right: 40px;
+            width: 85px;
+            height: 85px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            color: white;
+            font-size: 15px;
+            font-weight: 300;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            touch-action: none;
+            transition: background 0.2s;
+        }
+        #jump-btn:active { background: rgba(255, 255, 255, 0.3); }
+
+        #add-part-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 0;
+            border: none;
+            background: rgba(30, 30, 34, 0.4);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: box-shadow 0.15s, background 0.15s;
+        }
+        #add-part-btn span {
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            text-align: center;
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 4px rgba(0,0,0,0.6);
+            pointer-events: none;
+        }
+        #add-part-btn:hover {
+            background: rgba(90, 90, 98, 0.55);
+        }
+        #add-part-btn:active {
+            background: rgba(60, 60, 68, 0.55);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 4px 16px rgba(0,0,0,0.4);
+        }
+        #add-part-btn-number {
+            position: fixed;
+            bottom: calc(20px + 60px - 20px);
+            left: calc(50% - 30px + 6px);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+            z-index: 31;
+            pointer-events: none;
+        }
+
+
+        canvas { 
+            display: block; 
+            background: transparent; 
+        }
+
+        #shift-lock-crosshair {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            aspect-ratio: 1 / 1;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            box-shadow: 0 0 3px rgba(0,0,0,0.5);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 50;
+        }
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10000;
+            background: radial-gradient(circle at 85% 8%, #4a4a52 0%, #2c2c30 35%, #1a1a1c 75%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #loading-screen.fade-out {
+            display: none;
+        }
+
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .loading-preview {
+            width: 500px;
+            height: 330px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+            background: #8a8a8f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .no-thumbnail-text {
+            color: #56565b;
+            font-size: 22px;
+            font-weight: 400;
+        }
+
+        .loading-title {
+            margin-top: 18px;
+            font-size: 38px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .loading-subtitle {
+            margin-top: 4px;
+            font-size: 20px;
+            font-weight: 400;
+            color: #b8b8bd;
+        }
+
+        #loading-logo {
+            position: fixed;
+            left: 28px;
+            bottom: 24px;
+            height: 90px;
+            width: auto;
+            z-index: 10001;
+        }
+
+        #loading-spinner {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3.5px solid rgba(255,255,255,0.18);
+            border-top-color: #a374ed;
+            animation: hexi-spin 0.8s linear infinite;
+            z-index: 10001;
+        }
+
+        @keyframes hexi-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #afk-kick-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20000;
+            background: rgba(10, 10, 12, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+        }
+        #afk-kick-overlay.show {
+            display: flex;
+        }
+        #afk-kick-box {
+            background: rgba(28, 28, 32, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            padding: 32px 36px;
+            max-width: 360px;
+            width: calc(100% - 48px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        #afk-kick-message {
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 1.45;
+        }
+        #afk-kick-leave-btn {
+            margin-top: 22px;
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            color: #1a1a1c;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+        #afk-kick-leave-btn:hover {
+            background: #ffffff;
+        }
+        #afk-kick-leave-btn:active {
+            transform: scale(0.96);
+        }
+        /* Mobile: a noticeably smaller UI overall, so controls and panels take
+           up less of a small screen. Chat input stays at 16px font — going
+           smaller than that makes iOS Safari auto-zoom the whole page on focus. */
+        @media (max-width: 640px), (pointer: coarse) {
+            #game-topbar { height: 36px; padding: 0 10px; }
+            #game-topbar .topbar-left { gap: 10px; }
+            #leave-btn svg { width: 21px; height: 21px; }
+            #chat-toggle-btn svg { width: 20px; height: 20px; }
+            #topbar-username { font-size: 12.5px; max-width: 120px; }
+
+            #leaderboard {
+                top: 40px;
+                right: 3px;
+                width: 125px;
+                border-radius: 0;
+            }
+            #leaderboard-list {
+                padding: 6px 8px;
+                gap: 3px;
+                max-height: 140px;
+            }
+            .leaderboard-entry { font-size: 10.5px; }
+
+            #chat-panel {
+                top: 40px;
+                left: 14px;
+                width: min(210px, calc(100vw - 24px));
+                border-radius: 0;
+            }
+            #chat-header {
+                padding: 6px 9px;
+                font-size: 10px;
+            }
+            #chat-close-btn {
+                display: block;
+                font-size: 14px;
+            }
+            #chat-messages {
+                height: 100px;
+                max-height: 100px;
+                padding: 6px 9px;
+                gap: 4px;
+            }
+            .chat-message { font-size: 10.5px; }
+            #chat-input-row { margin: 0; }
+            #chat-input {
+                font-size: 16px; /* keep — prevents iOS auto-zoom */
+                padding: 6px 8px;
+                border-radius: 0;
+            }
+            #chat-send-btn { width: 34px; border-radius: 0; }
+
+            #joystick-base {
+                bottom: 26px;
+                left: 26px;
+                width: 88px;
+                height: 88px;
+            }
+            #joystick-stick {
+                top: 22px;
+                left: 22px;
+                width: 44px;
+                height: 44px;
+            }
+            #jump-btn {
+                bottom: 34px;
+                right: 24px;
+                width: 60px;
+                height: 60px;
+                border-width: 2px;
+                font-size: 11px;
+            }
+        }
+
+        /* --- Test game: simplified UI overrides ---
+           This game only shows the chat box (top-left) and the player
+           leaderboard (top-right). No topbar, zoom buttons, or mobile
+           joystick/jump controls. The underlying elements are left in the
+           DOM (just hidden) so the existing game script that references
+           them by id keeps working without errors. */
+        #game-topbar,
+        #zoom-controls {
+            display: none !important;
+        }
+        #chat-panel {
+            display: flex !important;
+            top: 0 !important;
+            left: 0 !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+        #chat-messages {
+            background: transparent !important;
+        }
+        #chat-input-row {
+            background: transparent !important;
+            border-top: none !important;
+        }
+        #chat-input {
+            color: #ffffff !important;
+        }
+        #chat-panel,
+        #leaderboard {
+            text-shadow:
+                -1px -1px 0 #000,
+                1px -1px 0 #000,
+                -1px 1px 0 #000,
+                1px 1px 0 #000,
+                0 0 3px rgba(0,0,0,0.6) !important;
+        }
+        #chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.85) !important;
+            text-shadow:
+                -1px -1px 0 #000,
+                1px -1px 0 #000,
+                -1px 1px 0 #000,
+                1px 1px 0 #000,
+                0 0 3px rgba(0,0,0,0.6) !important;
+        }
+        #chat-send-btn {
+            display: none !important;
+        }
+        #leaderboard {
+            top: 0 !important;
+            right: 0 !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        #leaderboard-list {
+            background: transparent !important;
+        }
+        .leaderboard-value {
+            color: #ffffff !important;
+        }
+        .leaderboard-entry {
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body>
+
+    <script>
+        // Independent play-count tracking. Runs immediately, before the game engine loads,
+        // so it always fires even if the 3D scene below fails to load on some device/browser.
+        (function () {
+            const OBBY_PLAYCOUNT_KEY = 'playhexitoday_neocities_org_hexi_test_playcount_v1';
+
+            // Real, site-wide play count via CountAPI (free, no signup, shared across all visitors).
+            fetch('https://countapi.mileshilliard.com/api/v1/hit/' + OBBY_PLAYCOUNT_KEY)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.value !== undefined) {
+                        localStorage.setItem('hexi_playcount_test', data.value);
+                    }
+                })
+                .catch(() => {
+                    // Offline/API down fallback: still increment a local-only count.
+                    const currentPlays = parseInt(localStorage.getItem('hexi_playcount_baseplate') || '0', 10);
+                    localStorage.setItem('hexi_playcount_test', currentPlays + 1);
+                });
+        })();
+    </script>
+
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div class="loading-preview">
+                <div class="no-thumbnail-text">no thumbnail yet :(</div>
+            </div>
+            <div class="loading-title">Joining Parts Builder</div>
+            <div class="loading-subtitle">By: <span id="loading-username">User</span></div>
+        </div>
+    </div>
+    <img id="loading-logo" src="/hexilogo-v1787169941.png?v=2" alt="Hexi">
+    <div id="loading-spinner"></div>
+
+
+    <div id="game-topbar">
+        <div class="topbar-left">
+            <button id="leave-btn" class="topbar-icon-btn" type="button" title="Leave" aria-label="Leave" onclick="window.location.href='index.html'">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+                    <path d="M12 2.8 L20.5 7.65 V17.35 L12 22.2 L3.5 17.35 V7.65 Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <button id="chat-toggle-btn" class="topbar-icon-btn" title="Chat">
+                <svg viewBox="0 0 24 24" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+                    <path d="M7.5,4.5 L16.5,4.5 A4.5,4.5 0 0 1 21,9 L21,12.5 A4.5,4.5 0 0 1 16.5,17 L12,17 L7,20.5 L8.5,17 L7.5,17 A4.5,4.5 0 0 1 3,12.5 L3,9 A4.5,4.5 0 0 1 7.5,4.5 Z" stroke="#ffffff" stroke-width="1.7" stroke-linejoin="round" fill="none"/>
+                </svg>
+                <span class="chat-unread-dot"></span>
+            </button>
+        </div>
+        <div id="topbar-username">User</div>
+    </div>
+
+    <div id="speech-bubbles-layer"></div>
+
+    <div id="chat-panel">
+        <div id="chat-messages"></div>
+        <div id="chat-input-row">
+            <input id="chat-input" type="text" placeholder="Press C to chat or tap" maxlength="200" autocomplete="off">
+            <button id="chat-send-btn" title="Send" aria-label="Send">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 12 L20 4 L14 20 L11 13 L4 12 Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div id="chat-quick-row">
+            <button type="button" class="chat-quick-btn" data-text="Hello">Hello</button>
+            <button type="button" class="chat-quick-btn" data-text="Bye!">Bye!</button>
+            <button type="button" class="chat-quick-btn" data-text="Help me">Help me</button>
+            <button type="button" class="chat-quick-btn" data-text="TEH EPIK DOGE IS HERE!!">TEH EPIK DOGE IS HERE!!</button>
+        </div>
+    </div>
+
+    <div id="leaderboard">
+        <div id="leaderboard-list">
+            <div class="leaderboard-entry">
+                <span class="leaderboard-name"><span id="leaderboard-username">User</span></span>
+                <span class="leaderboard-value" id="leaderboard-value-local">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="zoom-controls">
+        <button class="zoom-btn" id="zoom-in-btn" title="Zoom In">+</button>
+        <button class="zoom-btn" id="zoom-out-btn" title="Zoom Out">-</button>
+    </div>
+
+    <div id="mobile-controls">
+        <div id="joystick-base">
+            <div id="joystick-stick"></div>
+        </div>
+        <div id="jump-btn">JUMP</div>
+    </div>
+
+    <div id="add-part-btn" title="Add Part"><span>ADD<br>PART</span></div>
+    <div id="add-part-btn-number">1</div>
+
+    <div id="shift-lock-crosshair"></div>
+
+    <div id="afk-kick-overlay">
+        <div id="afk-kick-box">
+            <div id="afk-kick-message">You were kicked because you were idle for 15 mins</div>
+            <button id="afk-kick-leave-btn">Leave</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.hexiShowLoadError && window.hexiShowLoadError('3D engine failed to load')"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="window.hexiShowLoadError && window.hexiShowLoadError('Multiplayer library failed to load')"></script>
+
+    <!-- Loading watchdog: if the game is still on the loading screen after a
+         few seconds (CDN blocked/slow, a script error, etc.), show a clear
+         error with a Retry button instead of hanging forever with no
+         feedback. This does not touch any existing game logic. -->
+    <script>
+        (function () {
+            var watchdogFired = false;
+
+            function buildErrorUI(message) {
+                var loadingScreen = document.getElementById('loading-screen');
+                if (!loadingScreen || watchdogFired) return;
+                watchdogFired = true;
+
+                var content = loadingScreen.querySelector('.loading-content');
+                if (content) {
+                    var title = content.querySelector('.loading-title');
+                    var subtitle = content.querySelector('.loading-subtitle');
+                    if (title) title.textContent = "Couldn't load A Baseplate";
+                    if (subtitle) {
+                        subtitle.innerHTML = '';
+                        var msg = document.createElement('div');
+                        msg.textContent = message || 'Something went wrong while loading.';
+                        msg.style.marginBottom = '14px';
+                        msg.style.wordBreak = 'break-word';
+                        msg.style.maxWidth = '460px';
+                        subtitle.appendChild(msg);
+
+                        var retryBtn = document.createElement('button');
+                        retryBtn.textContent = 'Retry';
+                        retryBtn.style.cssText = 'font-family:inherit;font-size:16px;font-weight:600;' +
+                            'padding:10px 22px;border-radius:8px;border:none;cursor:pointer;' +
+                            'background:#a374ed;color:#fff;';
+                        retryBtn.onclick = function () { window.location.reload(); };
+                        subtitle.appendChild(document.createElement('br'));
+                        subtitle.appendChild(retryBtn);
+                    }
+                }
+
+                var spinner = document.getElementById('loading-spinner');
+                if (spinner) spinner.style.display = 'none';
+            }
+
+            window.hexiShowLoadError = buildErrorUI;
+
+            // Replay any error that fired before this listener existed
+            // (the head-level catcher queues messages into __hexiLoadErrors).
+            if (window.__hexiLoadErrors && window.__hexiLoadErrors.length) {
+                buildErrorUI(window.__hexiLoadErrors[0]);
+            }
+
+            // Fallback: if nothing has removed the loading screen within 6s
+            // (e.g. a silent script error elsewhere), assume something failed
+            // and show the same retry UI.
+            setTimeout(function () {
+                var loadingScreen = document.getElementById('loading-screen');
+                if (loadingScreen && document.body.contains(loadingScreen)) {
+                    buildErrorUI('This is taking longer than expected — your connection may be blocking a required resource (ad blocker, firewall, or a CDN outage).');
+                }
+            }, 6000);
+        })();
+    </script>
+
+
+    <script>
+        // Control mode now comes from the Settings page (settings.html saves it to
+        // localStorage under 'hexi_controls' as either 'PC' or 'Mobile').
+        // If the player has never visited Settings yet, fall back to auto-detecting
+        // whether this is a touch device.
+        const savedControls = localStorage.getItem('hexi_controls');
+        let useMobileControls = savedControls
+            ? savedControls === 'Mobile'
+            : (('ontouchstart' in window) ||
+               (navigator.maxTouchPoints > 0) ||
+               /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
+
+        const mobileControlsEl = document.getElementById('mobile-controls');
+        const zoomControlsEl = document.getElementById('zoom-controls');
+        const shiftLockCrosshair = document.getElementById('shift-lock-crosshair');
+
+        let shiftLockEnabled = false;
+        let rendererReady = false;
+
+        function setShiftLock(enabled) {
+            if (useMobileControls) enabled = false;
+            shiftLockEnabled = enabled;
+
+            if (enabled) {
+                // Snap the camera directly behind the character right away, instead of
+                // waiting for the character to rotate to match the camera.
+                cameraAzimuth = currentRotationY;
+
+                if (rendererReady && renderer.domElement.requestPointerLock) {
+                    renderer.domElement.requestPointerLock();
+                }
+                shiftLockCrosshair.style.display = 'block';
+                document.body.style.cursor = 'none';
+            } else {
+                if (rendererReady && document.pointerLockElement === renderer.domElement) {
+                    document.exitPointerLock();
+                }
+                shiftLockCrosshair.style.display = 'none';
+                document.body.style.cursor = '';
+            }
+        }
+
+        document.addEventListener('pointerlockchange', () => {
+            // If the player exits pointer lock themselves (e.g. hits Esc), turn shift lock off too.
+            if (rendererReady && document.pointerLockElement !== renderer.domElement && shiftLockEnabled) {
+                shiftLockEnabled = false;
+                shiftLockCrosshair.style.display = 'none';
+                document.body.style.cursor = '';
+            }
+        });
+
+        function updateControlModeUI() {
+            if (useMobileControls) {
+                mobileControlsEl.style.display = 'block';
+                zoomControlsEl.style.display = 'none';
+                shiftLockEnabled = false;
+                shiftLockCrosshair.style.display = 'none';
+                document.body.style.cursor = '';
+                if (rendererReady && document.pointerLockElement === renderer.domElement) {
+                    document.exitPointerLock();
+                }
+            } else {
+                mobileControlsEl.style.display = 'none';
+                zoomControlsEl.style.display = 'flex';
+            }
+        }
+        updateControlModeUI();
+
+        // Keep controls in sync if the setting is changed in another tab (e.g. Settings
+        // left open in a second tab) while this game tab stays open.
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'hexi_controls') {
+                useMobileControls = e.newValue === 'Mobile';
+                updateControlModeUI();
+            }
+        });
+
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+        rendererReady = true;
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        dirLight.position.set(30, 60, 30);
+        dirLight.castShadow = true;
+        
+        dirLight.shadow.mapSize.width = 4096;
+        dirLight.shadow.mapSize.height = 4096;
+        const d = 130;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 500;
+        
+        dirLight.shadow.bias = -0.0003;
+        dirLight.shadow.normalBias = 0.03;
+        dirLight.shadow.radius = 2.5;
+        
+        scene.add(dirLight);
+
+        function makeTexture(size, drawFn) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            drawFn(ctx, size);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        const defaultFaceTex = makeTexture(256, (ctx, s) => {
+            ctx.fillStyle = '#fcd116';
+            ctx.fillRect(0, 0, s, s);
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.ellipse(s * 0.36, s * 0.42, s * 0.05, s * 0.09, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(s * 0.64, s * 0.42, s * 0.05, s * 0.09, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = s * 0.045;
+            ctx.strokeStyle = '#000000';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(s * 0.5, s * 0.48, s * 0.22, Math.PI * 0.15, Math.PI * 0.85);
+            ctx.stroke();
+        });
+
+        const studsCanvas = document.createElement('canvas');
+        studsCanvas.width = 512;
+        studsCanvas.height = 512;
+        const studsCtx = studsCanvas.getContext('2d');
+        studsCtx.fillStyle = '#ffffff';
+        studsCtx.fillRect(0, 0, 512, 512);
+        const cell = 512 / 8;
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const cx = col * cell + cell / 2;
+                const cy = row * cell + cell / 2;
+                const r = cell * 0.34;
+
+                // Simple flat shadow on the plate, offset to the bottom-right
+                // of the stud (drawn first so the stud circle covers the
+                // top-left part of it, leaving only that corner peeking out).
+                studsCtx.fillStyle = 'rgba(0,0,0,0.25)';
+                studsCtx.beginPath();
+                studsCtx.arc(cx + r * 0.3, cy + r * 0.3, r, 0, Math.PI * 2);
+                studsCtx.fill();
+
+                // Flat stud body, no gradient.
+                studsCtx.fillStyle = '#efefef';
+                studsCtx.beginPath();
+                studsCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                studsCtx.fill();
+
+                studsCtx.strokeStyle = '#d0d0d0';
+                studsCtx.lineWidth = 512 * 0.004;
+                studsCtx.stroke();
+            }
+        }
+
+        function createStudsTexture(width, depth) {
+            const tex = new THREE.CanvasTexture(studsCanvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(width / 8, depth / 8);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        // A second stud pattern, same layout as the normal one, but with
+        // the stud circles themselves drawn in a darker gray. The flat
+        // plate background stays white (so it still just takes on the
+        // part's own color), only the raised studs read darker - used for
+        // the underside of a part so the bottom studs look shaded without
+        // darkening the part's actual color.
+        const darkStudsCanvas = document.createElement('canvas');
+        darkStudsCanvas.width = 512;
+        darkStudsCanvas.height = 512;
+        const darkStudsCtx = darkStudsCanvas.getContext('2d');
+        darkStudsCtx.fillStyle = '#ffffff';
+        darkStudsCtx.fillRect(0, 0, 512, 512);
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const cx = col * cell + cell / 2;
+                const cy = row * cell + cell / 2;
+                const r = cell * 0.34;
+
+                darkStudsCtx.fillStyle = 'rgba(0,0,0,0.15)';
+                darkStudsCtx.beginPath();
+                darkStudsCtx.arc(cx + r * 0.3, cy + r * 0.3, r, 0, Math.PI * 2);
+                darkStudsCtx.fill();
+
+                darkStudsCtx.fillStyle = '#9a9a9a';
+                darkStudsCtx.beginPath();
+                darkStudsCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                darkStudsCtx.fill();
+
+                darkStudsCtx.strokeStyle = '#787878';
+                darkStudsCtx.lineWidth = 512 * 0.004;
+                darkStudsCtx.stroke();
+            }
+        }
+
+        function createDarkStudsTexture(width, depth) {
+            const tex = new THREE.CanvasTexture(darkStudsCanvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(width / 8, depth / 8);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        // Darkens a 0xRRGGBB color by `factor` (0-1). Used to make the
+        // underside studs read as a shaded-in version of the part's own
+        // color rather than the same brightness as the top.
+        function darkenColor(hex, factor) {
+            const r = (hex >> 16) & 0xff;
+            const g = (hex >> 8) & 0xff;
+            const b = hex & 0xff;
+            const nr = Math.max(0, Math.round(r * factor));
+            const ng = Math.max(0, Math.round(g * factor));
+            const nb = Math.max(0, Math.round(b * factor));
+            return (nr << 16) | (ng << 8) | nb;
+        }
+
+        const baseplateStudsTex = createStudsTexture(200, 200);
+
+        const baseplateSize = 200;
+        const baseplateGeo = new THREE.BoxGeometry(baseplateSize, 2, baseplateSize);
+        const baseplateSideMat = new THREE.MeshStandardMaterial({ color: 0x2c6c2c, roughness: 0.8 });
+        const baseplateTopMat = new THREE.MeshStandardMaterial({ color: 0x3b913b, map: baseplateStudsTex, roughness: 0.5 });
+        const baseplateMaterials = [baseplateSideMat, baseplateSideMat, baseplateTopMat, baseplateSideMat, baseplateSideMat, baseplateSideMat];
+        const baseplate = new THREE.Mesh(baseplateGeo, baseplateMaterials);
+        baseplate.position.y = -1;
+        baseplate.receiveShadow = true;
+        scene.add(baseplate);
+
+        const platforms = [];
+
+        function createObbyPlatform(x, y, z, w, h, d, colorHex) {
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const sideMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 });
+            const topStudsTex = createStudsTexture(w, d);
+            const topMat = new THREE.MeshStandardMaterial({ color: colorHex, map: topStudsTex, roughness: 0.4 });
+            // Bottom face gets the same part color as the top, but with a
+            // darker stud pattern so the underside studs read as shaded
+            // without changing the part's actual color.
+            const bottomStudsTex = createDarkStudsTexture(w, d);
+            const bottomMat = new THREE.MeshStandardMaterial({ color: colorHex, map: bottomStudsTex, roughness: 0.4 });
+
+            const materials = [sideMat, sideMat, topMat, bottomMat, sideMat, sideMat];
+            const mesh = new THREE.Mesh(geo, materials);
+            mesh.position.set(x, y + h / 2, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+
+            const platformRecord = { x: x, yTop: y + h, yBottom: y, z: z, width: w, height: h, depth: d };
+            platforms.push(platformRecord);
+            mesh.userData.platformRecord = platformRecord;
+            return mesh;
+        }
+
+        // A Baseplate: no obstacle course here on purpose — it's just the
+        // flat 200x200 stud baseplate above to spawn on and hang out.
+
+        // --- ADD PART ---
+        // Tap/click the "Add Part" button to drop a solid block a few
+        // studs in front of you, resting on whatever ground or part is
+        // already there. Reuses the same solid-part builder as the rest
+        // of the level, so placed parts are fully solid: you can stand on
+        // top of them and you cannot walk through them.
+        //
+        // Parts are also broadcast to everyone else in the room (see the
+        // multiplayer script below) so every player sees the same set of
+        // blocks and can walk/climb on parts other people placed too.
+        const addPartBtn = document.getElementById('add-part-btn');
+        const placedParts = [];
+        const partColors = [0xff5c5c, 0x5c9dff, 0x5cff8f, 0xffd75c, 0xd75cff, 0x5cf2ff, 0xff9d5c];
+        let nextPartColor = 0;
+        const partSize = 4;
+
+        // Every part id we've already spawned (ours or a remote player's),
+        // so a re-broadcast part never gets added twice.
+        const placedPartIds = new Set();
+        // Just the parts we personally placed - handed to newly-joined
+        // players (via window.hexiGetLocalParts) so they can see blocks
+        // that were already here before they connected.
+        const myPlacedParts = [];
+
+        function makePartId() {
+            return (window.crypto && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : 'part-' + Math.random().toString(36).slice(2) + Date.now();
+        }
+
+        // Spawns a part into the world (solid + climbable, since
+        // createObbyPlatform registers it into the shared `platforms`
+        // collision list used by everyone's movement code). Used for both
+        // our own parts and ones that arrive from other players.
+        function spawnPart(id, x, y, z, size, color, isLocal) {
+            if (placedPartIds.has(id)) return null;
+            placedPartIds.add(id);
+            const mesh = createObbyPlatform(x, y, z, size, size, size, color);
+            placedParts.push(mesh);
+            if (isLocal) {
+                myPlacedParts.push({ id, x, y, z, size, color });
+                partsAddedCount++;
+                updatePartsAddedDisplay();
+            }
+            return mesh;
+        }
+
+        // Tracks how many parts this player has placed, shown on the
+        // leaderboard in place of a score.
+        let partsAddedCount = 0;
+        function updatePartsAddedDisplay() {
+            const el = document.getElementById('leaderboard-value-local');
+            if (el) el.textContent = String(partsAddedCount);
+        }
+
+        function addPart() {
+            // Place it out in front of wherever you're currently facing.
+            const forwardX = -Math.sin(cameraAzimuth);
+            const forwardZ = -Math.cos(cameraAzimuth);
+            const dist = 6;
+            const x = avatarGroup.position.x + forwardX * dist;
+            const z = avatarGroup.position.z + forwardZ * dist;
+
+            // Use a tall probe height so this lands on top of the highest
+            // existing part/ground at that spot, not just the flat floor.
+            const groundY = getGroundHeightAt(x, z, avatarGroup.position.y + 500);
+
+            const color = partColors[nextPartColor % partColors.length];
+            nextPartColor++;
+            const id = makePartId();
+            spawnPart(id, x, groundY, z, partSize, color, true);
+
+            // Let everyone else in the room know a new part appeared.
+            if (window.hexiBroadcastPart) {
+                window.hexiBroadcastPart({ id, x, y: groundY, z, size: partSize, color });
+            }
+        }
+
+        // Called by the multiplayer script whenever another player's part
+        // (new or from before we joined) arrives over the network.
+        window.hexiReceivePart = function (payload) {
+            if (!payload || !payload.id) return;
+            spawnPart(payload.id, payload.x, payload.y, payload.z, payload.size || partSize, payload.color, false);
+        };
+
+        // Called by the multiplayer script so it can hand our parts to a
+        // player who just joined the room.
+        window.hexiGetLocalParts = function () {
+            return myPlacedParts;
+        };
+
+        if (addPartBtn) {
+            addPartBtn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                addPart();
+            });
+            addPartBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                addPart();
+            }, { passive: false });
+        }
+
+
+        // --- AVATAR SETUP ---
+        const skinYellow = 0xfcd116;
+        const faceMat = new THREE.MeshStandardMaterial({ map: defaultFaceTex, roughness: 0.55, side: THREE.DoubleSide });
+
+        function createBlankShirtTexture(baseColorHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = baseColorHex;
+            ctx.fillRect(0, 0, 512, 512);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        // Small Hexi logo on the chest, offset toward the right side.
+        const CHEST_LOGO_URL = 'hexilogo-v1787169941.png';
+        function addChestLogo(tex) {
+            const canvas = tex.image;
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                const logoW = canvas.width * 0.55;
+                const logoH = logoW * (img.height / img.width);
+                const x = canvas.width * 0.42;
+                const y = canvas.height * 0.18;
+                ctx.drawImage(img, x, y, logoW, logoH);
+                tex.needsUpdate = true;
+            };
+            img.src = CHEST_LOGO_URL;
+        }
+
+        const legW = 1, legH = 2, legD = 1;
+        const torsoW = 2, torsoH = 2, torsoD = 1;
+        const armW = 1, armH = 2, armD = 1;
+        const headSize = 1.9;
+
+        const legTop = legH;
+        const torsoBottom = legTop;
+        const torsoTop = torsoBottom + torsoH;
+        const headBottom = torsoTop;
+        const characterTotalHeight = headBottom + headSize;
+
+        // Flat stud-pattern texture for the top face of a block (arms),
+        // in the same painted style as the ground — light-to-dark circles on
+        // a near-white base so they pick up whatever color the material is
+        // tinted with. `count` studs are spaced evenly across the width.
+        // Boosted size/contrast so the stud pattern actually reads on the
+        // small arm top face instead of disappearing into the skin tint.
+        function createBlockStudTexture(count) {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            const cellW = size / count;
+            const r = Math.min(cellW, size) * 0.34;
+            // Shift the whole stud+shadow composition back by half the
+            // shadow's offset so the combined shape sits centered on the
+            // canvas, instead of skewing toward the shadow's corner.
+            const centerAdjust = count === 1 ? r * 0.15 : 0;
+            for (let i = 0; i < count; i++) {
+                const cx = cellW * i + cellW / 2 - centerAdjust;
+                const cy = size / 2 - centerAdjust;
+
+                // Simple flat shadow on the plate, offset to the bottom-right
+                // of the stud, matching the new flat stud style used elsewhere.
+                ctx.fillStyle = 'rgba(0,0,0,0.25)';
+                ctx.beginPath();
+                ctx.arc(cx + r * 0.3, cy + r * 0.3, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Flat stud body, no gradient.
+                ctx.fillStyle = '#efefef';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#d0d0d0';
+                ctx.lineWidth = size * 0.014;
+                ctx.stroke();
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+        const armStudTex = createBlockStudTexture(1);
+
+        // Darker version of the block stud texture, used for the underside
+        // of the arms so the bottom studs read as shaded, matching the
+        // treatment already used for the bottom of regular parts.
+        function createDarkBlockStudTexture(count) {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            const cellW = size / count;
+            const r = Math.min(cellW, size) * 0.34;
+            const centerAdjust = count === 1 ? r * 0.15 : 0;
+            for (let i = 0; i < count; i++) {
+                const cx = cellW * i + cellW / 2 - centerAdjust;
+                const cy = size / 2 - centerAdjust;
+
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                ctx.beginPath();
+                ctx.arc(cx + r * 0.3, cy + r * 0.3, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#9a9a9a';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#787878';
+                ctx.lineWidth = size * 0.014;
+                ctx.stroke();
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+        const armBottomStudTex = createDarkBlockStudTexture(1);
+
+        // Builds one full avatar (legs, torso, arms, head) with its own set of
+        // materials so each player on-screen — local or remote — can have
+        // independently colored clothes. Used once for the local player and
+        // again for every other player who joins the room.
+        function buildAvatarModel() {
+            const group = new THREE.Group();
+
+            const torsoSideMat = new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide });
+            const torsoFrontMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, side: THREE.DoubleSide });
+            const torsoBackMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, side: THREE.DoubleSide });
+            const torsoTopMat = new THREE.MeshStandardMaterial({ roughness: 0.5, side: THREE.DoubleSide });
+            const legsMat = new THREE.MeshStandardMaterial({ roughness: 0.65, side: THREE.DoubleSide });
+            // Own skin materials per avatar (not shared) so a guest's black
+            // arms / white head never bleed onto anyone else's avatar.
+            const armSkinMat = new THREE.MeshStandardMaterial({ color: skinYellow, roughness: 0.55, side: THREE.DoubleSide });
+            const armTopMat = new THREE.MeshStandardMaterial({ color: skinYellow, map: armStudTex, roughness: 0.55, side: THREE.DoubleSide });
+            const armBottomMat = new THREE.MeshStandardMaterial({ color: skinYellow, map: armBottomStudTex, roughness: 0.55, side: THREE.DoubleSide });
+            const headSkinMat = new THREE.MeshStandardMaterial({ color: skinYellow, roughness: 0.55, side: THREE.DoubleSide });
+
+            const leftLegGroup = new THREE.Group();
+            leftLegGroup.position.set(-legW / 2, torsoBottom, 0);
+            const leftLegMesh = new THREE.Mesh(new THREE.BoxGeometry(legW, legH, legD), legsMat);
+            leftLegMesh.position.set(0, -legH / 2, 0);
+            leftLegMesh.castShadow = true; leftLegMesh.receiveShadow = true;
+            leftLegGroup.add(leftLegMesh);
+            group.add(leftLegGroup);
+
+            const rightLegGroup = new THREE.Group();
+            rightLegGroup.position.set(legW / 2, torsoBottom, 0);
+            const rightLegMesh = new THREE.Mesh(new THREE.BoxGeometry(legW, legH, legD), legsMat);
+            rightLegMesh.position.set(0, -legH / 2, 0);
+            rightLegMesh.castShadow = true; rightLegMesh.receiveShadow = true;
+            rightLegGroup.add(rightLegMesh);
+            group.add(rightLegGroup);
+
+            const torsoMaterials = [torsoSideMat, torsoSideMat, torsoTopMat, torsoSideMat, torsoBackMat, torsoFrontMat];
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(torsoW, torsoH, torsoD), torsoMaterials);
+            torso.position.set(0, torsoBottom + torsoH / 2, 0);
+            torso.castShadow = true; torso.receiveShadow = true;
+            group.add(torso);
+
+            const armMaterials = [armSkinMat, armSkinMat, armTopMat, armBottomMat, armSkinMat, armSkinMat];
+
+            const leftArmGroup = new THREE.Group();
+            leftArmGroup.position.set(-(torsoW / 2 + armW / 2), torsoTop - 0.2, 0);
+            const leftArmMesh = new THREE.Mesh(new THREE.BoxGeometry(armW, armH, armD), armMaterials);
+            leftArmMesh.position.set(0, -armH / 2 + 0.2, 0);
+            leftArmMesh.castShadow = true; leftArmMesh.receiveShadow = true;
+            leftArmGroup.add(leftArmMesh);
+            group.add(leftArmGroup);
+
+            const rightArmGroup = new THREE.Group();
+            rightArmGroup.position.set(torsoW / 2 + armW / 2, torsoTop - 0.2, 0);
+            const rightArmMesh = new THREE.Mesh(new THREE.BoxGeometry(armW, armH, armD), armMaterials);
+            rightArmMesh.position.set(0, -armH / 2 + 0.2, 0);
+            rightArmMesh.castShadow = true; rightArmMesh.receiveShadow = true;
+            rightArmGroup.add(rightArmMesh);
+            group.add(rightArmGroup);
+
+            const head = new THREE.Group();
+
+            // Classic Roblox head: rounded capsule (cylinder body + two hemisphere caps).
+            const headRadius = headSize * 0.32;
+            const headCylinderHeight = headSize - headRadius * 2;
+            const headSegments = 32;
+            const headCapVerticalScale = 0.55; // flattens the top/bottom caps so they're thinner
+
+            const headOverlap = headRadius * 0.6; // pulls the head down into the torso to close the gap
+            head.position.set(0, headBottom + headSize / 2 - headOverlap, 0);
+
+            const headCylinder = new THREE.Mesh(
+                new THREE.CylinderGeometry(headRadius, headRadius, headCylinderHeight, headSegments, 1, true),
+                headSkinMat
+            );
+            headCylinder.castShadow = true; headCylinder.receiveShadow = true;
+            head.add(headCylinder);
+
+            const headTopCap = new THREE.Mesh(
+                new THREE.SphereGeometry(headRadius, headSegments, headSegments / 2, 0, Math.PI * 2, 0, Math.PI / 2),
+                headSkinMat
+            );
+            headTopCap.scale.y = headCapVerticalScale;
+            headTopCap.position.y = headCylinderHeight / 2;
+            headTopCap.castShadow = true; headTopCap.receiveShadow = true;
+            head.add(headTopCap);
+
+            const headBottomCap = new THREE.Mesh(
+                new THREE.SphereGeometry(headRadius, headSegments, headSegments / 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+                headSkinMat
+            );
+            headBottomCap.scale.y = headCapVerticalScale;
+            headBottomCap.position.y = -headCylinderHeight / 2;
+            headBottomCap.castShadow = true; headBottomCap.receiveShadow = true;
+            head.add(headBottomCap);
+
+            group.add(head);
+
+            return { group, leftLegGroup, rightLegGroup, leftArmGroup, rightArmGroup, torsoSideMat, torsoFrontMat, torsoBackMat, torsoTopMat, legsMat, armSkinMat, armTopMat, armBottomMat, headSkinMat };
+        }
+
+        // The torso face is a square, but front.png/back.png are wide and
+        // short — mapped straight onto a square face they'd get stretched
+        // tall. This draws them onto a square canvas at their real aspect
+        // ratio instead, padded top/bottom with black (matches the guest
+        // body color).
+        function loadLetterboxedTexture(url, padColorHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = padColorHex;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+
+            const img = new Image();
+            img.onload = () => {
+                const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+                const drawW = img.width * scale;
+                const drawH = img.height * scale;
+                ctx.fillStyle = padColorHex;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+                tex.needsUpdate = true;
+            };
+            img.src = url;
+            return tex;
+        }
+
+        const guestFrontTexture = loadLetterboxedTexture('front.png', '#000000');
+        const guestBackTexture = loadLetterboxedTexture('back.png', '#000000');
+
+        // Applies a set of colors/shirt (from localStorage or a synced remote
+        // player) onto an already-built avatar's materials. Guests always get
+        // a plain black body with a white head and the Hexi guest graphic on
+        // both the front and back of their torso — signed-in players always
+        // get their real customization and never see the guest graphic.
+        function applyAvatarLook(model, torsoColorHex, legsColorHex, customShirtDataUrl, isGuest) {
+            if (isGuest) {
+                model.torsoSideMat.color.set(0x000000);
+                model.torsoTopMat.color.set(0x000000);
+                model.legsMat.color.set(0x000000);
+                model.armSkinMat.color.set(0x000000);
+                model.armTopMat.color.set(0x000000);
+                model.armBottomMat.color.set(0x000000);
+                model.headSkinMat.color.set(0xffffff);
+                model.torsoFrontMat.color.set(0xffffff);
+                model.torsoFrontMat.map = guestFrontTexture;
+                model.torsoFrontMat.needsUpdate = true;
+                model.torsoBackMat.color.set(0xffffff);
+                model.torsoBackMat.map = guestBackTexture;
+                model.torsoBackMat.needsUpdate = true;
+                return;
+            }
+
+            model.armSkinMat.color.set(skinYellow);
+            model.armTopMat.color.set(skinYellow);
+            model.armBottomMat.color.set(skinYellow);
+            model.headSkinMat.color.set(skinYellow);
+            model.torsoSideMat.color.set(parseInt(torsoColorHex.replace('#', '0x')));
+            model.torsoTopMat.color.set(parseInt(torsoColorHex.replace('#', '0x')));
+            model.legsMat.color.set(parseInt(legsColorHex.replace('#', '0x')));
+
+            if (customShirtDataUrl) {
+                const textureLoader = new THREE.TextureLoader();
+                textureLoader.load(customShirtDataUrl, (texture) => {
+                    texture.anisotropy = 4;
+                    model.torsoFrontMat.color.set(0xffffff);
+                    model.torsoFrontMat.map = texture;
+                    model.torsoFrontMat.needsUpdate = true;
+                });
+            } else {
+                model.torsoFrontMat.color.set(0xffffff);
+                model.torsoFrontMat.map = createBlankShirtTexture(torsoColorHex);
+                model.torsoFrontMat.needsUpdate = true;
+                addChestLogo(model.torsoFrontMat.map);
+            }
+            // The back of the torso always matches the base torso color —
+            // custom shirt uploads only apply to the front.
+            model.torsoBackMat.color.set(0xffffff);
+            model.torsoBackMat.map = createBlankShirtTexture(torsoColorHex);
+            model.torsoBackMat.needsUpdate = true;
+        }
+
+        const localAvatarModel = buildAvatarModel();
+        const avatarGroup = localAvatarModel.group;
+        const leftLegGroup = localAvatarModel.leftLegGroup;
+        const rightLegGroup = localAvatarModel.rightLegGroup;
+        const leftArmGroup = localAvatarModel.leftArmGroup;
+        const rightArmGroup = localAvatarModel.rightArmGroup;
+        const torsoSideMat = localAvatarModel.torsoSideMat;
+        const torsoFrontMat = localAvatarModel.torsoFrontMat;
+        const legsMat = localAvatarModel.legsMat;
+
+        avatarGroup.position.set(0, 0, 0);
+        scene.add(avatarGroup);
+
+        // Load colors and custom shirts from localStorage (`hexi_` keys)
+        function updateAvatarFromStorage() {
+            const savedTorsoColor = localStorage.getItem('hexi_torso_color') || '#c9c9c9';
+            const savedLegsColor = localStorage.getItem('hexi_legs_color') || '#7db32e';
+            const savedCustomShirt = localStorage.getItem('hexi_custom_shirt');
+            const isGuest = localStorage.getItem('hexi_auth_type') === 'guest';
+
+            applyAvatarLook(localAvatarModel, savedTorsoColor, savedLegsColor, savedCustomShirt, isGuest);
+
+            // Let other players in the room see the updated look right away.
+            if (window.hexiOnLookChanged) window.hexiOnLookChanged();
+        }
+
+        updateAvatarFromStorage();
+
+        window.addEventListener('storage', (e) => {
+            if (e.key && e.key.startsWith('hexi_')) {
+                updateAvatarFromStorage();
+            }
+        });
+
+        // --- CONTROLS & LOOP ---
+        const keys = { w: false, a: false, s: false, d: false };
+        const moveSpeed = 0.15;
+        const mobileMoveSpeed = 0.25;
+        let velocityY = 0;
+        const gravity = 0.028;
+        const fallGravityMultiplier = 2.6;
+        const terminalVelocity = -1.8;
+        const jumpForce = 0.55;
+        let isJumping = false;
+        const physicsClock = new THREE.Clock();
+        
+        let currentRotationY = 0;
+        let targetRotationY = 0;
+        let walkCycle = 0;
+
+        let cameraDistance = characterTotalHeight * 2.2;
+        let cameraAzimuth = 0; 
+        let cameraElevation = 0.5; 
+        let isRightMouseDown = false;
+        let prevMouseX = 0;
+        let prevMouseY = 0;
+
+        let joystickVector = { x: 0, y: 0 };
+        let joystickTouchId = null;
+        let orbitTouchId = null;
+        let initialPinchDistance = null;
+        let initialCameraDistance = null;
+        const activeTouches = new Map();
+
+        window.addEventListener('keydown', (e) => updateKey(e, true));
+        window.addEventListener('keyup', (e) => updateKey(e, false));
+
+        function updateKey(e, isDown) {
+            // Don't move/jump/shift-lock while the player is typing in chat.
+            if (document.activeElement && document.activeElement.id === 'chat-input') return;
+
+            switch (e.code) {
+                case 'KeyW': case 'ArrowUp': keys.w = isDown; break;
+                case 'KeyS': case 'ArrowDown': keys.s = isDown; break;
+                case 'KeyA': case 'ArrowLeft': keys.a = isDown; break;
+                case 'KeyD': case 'ArrowRight': keys.d = isDown; break;
+                case 'Space':
+                    if (isDown) { e.preventDefault(); }
+                    if (isDown && !isJumping) {
+                        velocityY = jumpForce;
+                        isJumping = true;
+                    }
+                    break;
+                case 'ShiftLeft': case 'ShiftRight':
+                    if (isDown && !e.repeat && !useMobileControls) {
+                        setShiftLock(!shiftLockEnabled);
+                    }
+                    break;
+            }
+        }
+
+        window.addEventListener('mousedown', (e) => {
+            if (useMobileControls) return;
+            if (e.button === 2) {
+                isRightMouseDown = true;
+                prevMouseX = e.clientX;
+                prevMouseY = e.clientY;
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 2) isRightMouseDown = false;
+        });
+
+        window.addEventListener('contextmenu', (e) => {
+            if (!useMobileControls) e.preventDefault();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (useMobileControls) return;
+
+            if (shiftLockEnabled) {
+                const deltaX = e.movementX || 0;
+                const deltaY = e.movementY || 0;
+                cameraAzimuth -= deltaX * 0.008;
+                cameraElevation += deltaY * 0.008;
+                cameraElevation = Math.max(0.05, Math.min(Math.PI / 2 - 0.05, cameraElevation));
+                return;
+            }
+
+            if (!isRightMouseDown) return;
+
+            const deltaX = e.clientX - prevMouseX;
+            const deltaY = e.clientY - prevMouseY;
+            prevMouseX = e.clientX;
+            prevMouseY = e.clientY;
+
+            cameraAzimuth -= deltaX * 0.008;
+            cameraElevation += deltaY * 0.008;
+            cameraElevation = Math.max(-Math.PI / 2 + 0.02, Math.min(Math.PI / 2 - 0.02, cameraElevation));
+        });
+
+        window.addEventListener('wheel', (e) => {
+            cameraDistance += e.deltaY * 0.12;
+            cameraDistance = Math.max(3, Math.min(150, cameraDistance));
+        });
+
+        document.getElementById('zoom-in-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            cameraDistance = Math.max(3, cameraDistance - 6);
+        });
+
+        document.getElementById('zoom-out-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            cameraDistance = Math.min(150, cameraDistance + 6);
+        });
+
+        // --- LEADERBOARD ---
+        const leaderboardUsername = document.getElementById('leaderboard-username');
+        leaderboardUsername.textContent = localStorage.getItem('hexi_username') || 'User';
+        const topbarUsernameEl = document.getElementById('topbar-username');
+        if (topbarUsernameEl) topbarUsernameEl.textContent = localStorage.getItem('hexi_username') || 'User';
+
+        // --- CHAT PANEL (open/close + unread indicator; sending/receiving is
+        // wired up down in the multiplayer script, once the Supabase channel exists) ---
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const chatPanel = document.getElementById('chat-panel');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send-btn');
+        const chatCloseBtn = document.getElementById('chat-close-btn');
+        const chatInputRowEl = document.getElementById('chat-input-row');
+        const chatQuickRow = document.getElementById('chat-quick-row');
+        const isGuestChat = localStorage.getItem('hexi_auth_type') === 'guest';
+
+        // Guests can't type free text - they pick from a set of pre-made
+        // messages instead, so the chat can't be used to send arbitrary text.
+        if (isGuestChat && chatQuickRow) {
+            if (chatInputRowEl) chatInputRowEl.style.display = 'none';
+            chatQuickRow.style.display = 'grid';
+            chatQuickRow.querySelectorAll('.chat-quick-btn').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (window.hexiSendChat) window.hexiSendChat(btn.dataset.text);
+                });
+            });
+        }
+
+        function setChatOpen(open) {
+            chatPanel.classList.toggle('open', open);
+            if (open) {
+                chatToggleBtn.classList.remove('has-unread');
+                if (shiftLockEnabled) setShiftLock(false);
+                if (!isGuestChat) chatInput.focus();
+            } else {
+                if (!isGuestChat) chatInput.blur();
+            }
+        }
+
+        chatToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setChatOpen(!chatPanel.classList.contains('open'));
+        });
+
+        if (chatCloseBtn) chatCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setChatOpen(false);
+        });
+
+        // Enter in the chat box submits (without closing the panel);
+        // Escape blurs and closes it. Neither should leak through to
+        // the game's own W/A/S/D/Space/Shift handlers.
+        chatInput.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (window.hexiSendChat) window.hexiSendChat(chatInput.value);
+                chatInput.value = '';
+            } else if (e.key === 'Escape') {
+                setChatOpen(false);
+            }
+        });
+        chatInput.addEventListener('keyup', (e) => e.stopPropagation());
+
+        // Press "C" anywhere on the page to jump into the chat box, same as
+        // Roblox. Ignored while already typing in an input, and Escape (above)
+        // hands focus back to the game.
+        window.addEventListener('keydown', (e) => {
+            if (e.code !== 'KeyC') return;
+            const active = document.activeElement;
+            const alreadyTyping = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+            if (alreadyTyping) return;
+            e.preventDefault();
+            setChatOpen(true);
+        });
+
+        chatSendBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (window.hexiSendChat) window.hexiSendChat(chatInput.value);
+            chatInput.value = '';
+            chatInput.focus();
+        });
+
+        // Stop taps anywhere on the chat panel from reaching the window-level
+        // touch handlers (which drive joystick/camera/pinch), so using chat on
+        // mobile never accidentally nudges the camera or character.
+        chatPanel.addEventListener('touchstart', (e) => e.stopPropagation());
+        chatPanel.addEventListener('touchmove', (e) => e.stopPropagation());
+        chatToggleBtn.addEventListener('touchstart', (e) => e.stopPropagation());
+
+        const joystickBase = document.getElementById('joystick-base');
+        const joystickStick = document.getElementById('joystick-stick');
+        const jumpBtn = document.getElementById('jump-btn');
+
+        jumpBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!isJumping) {
+                velocityY = jumpForce;
+                isJumping = true;
+            }
+        });
+
+        joystickBase.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const touch = e.changedTouches[0];
+            joystickTouchId = touch.identifier;
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                activeTouches.set(t.identifier, t);
+            }
+
+            if (activeTouches.size === 2) {
+                const touches = Array.from(activeTouches.values());
+                initialPinchDistance = Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+                initialCameraDistance = cameraDistance;
+                orbitTouchId = null;
+            }
+
+            // Start camera-drag orbit on the first finger, as long as it landed
+            // on open game area (not the joystick, jump button, or any UI panel/
+            // button sitting on top of the canvas) and nothing else is already
+            // driving the camera.
+            if (useMobileControls && activeTouches.size === 1 && orbitTouchId === null) {
+                const t = e.changedTouches[0];
+                if (t.target === renderer.domElement) {
+                    orbitTouchId = t.identifier;
+                    prevMouseX = t.clientX;
+                    prevMouseY = t.clientY;
+                }
+            }
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (activeTouches.has(t.identifier)) activeTouches.set(t.identifier, t);
+
+                if (t.identifier === joystickTouchId) {
+                    const rect = joystickBase.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    
+                    let dx = t.clientX - centerX;
+                    let dy = t.clientY - centerY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    // Let the stick travel most of the way to the edge of whatever
+                    // size the base is actually rendered at (scales automatically
+                    // with the compact-mobile CSS breakpoint).
+                    const maxRadius = rect.width / 2 - 6;
+
+                    if (dist > maxRadius) {
+                        dx = (dx / dist) * maxRadius;
+                        dy = (dy / dist) * maxRadius;
+                    }
+
+                    joystickStick.style.transform = `translate(${dx}px, ${dy}px)`;
+                    joystickVector.x = dx / maxRadius;
+                    joystickVector.y = dy / maxRadius;
+                }
+            }
+
+            if (useMobileControls && activeTouches.size === 2 && initialPinchDistance !== null) {
+                const touches = Array.from(activeTouches.values());
+                const currentPinchDistance = Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+                const pinchRatio = initialPinchDistance / currentPinchDistance;
+                cameraDistance = Math.max(3, Math.min(150, initialCameraDistance * pinchRatio));
+                return;
+            }
+
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const touch = e.changedTouches[i];
+                if (useMobileControls && activeTouches.size === 1 && touch.identifier === orbitTouchId) {
+                    const deltaX = touch.clientX - prevMouseX;
+                    const deltaY = touch.clientY - prevMouseY;
+                    prevMouseX = touch.clientX;
+                    prevMouseY = touch.clientY;
+
+                    cameraAzimuth -= deltaX * 0.008;
+                    cameraElevation += deltaY * 0.008;
+                    cameraElevation = Math.max(0.05, Math.min(Math.PI / 2 - 0.05, cameraElevation));
+                }
+            }
+        });
+
+        window.addEventListener('touchend', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                activeTouches.delete(t.identifier);
+
+                if (t.identifier === joystickTouchId) {
+                    joystickTouchId = null;
+                    joystickVector.x = 0;
+                    joystickVector.y = 0;
+                    joystickStick.style.transform = `translate(0px, 0px)`;
+                }
+                if (t.identifier === orbitTouchId) orbitTouchId = null;
+            }
+            if (activeTouches.size < 2) initialPinchDistance = null;
+        });
+
+        // (Mobile camera-drag touch is now started inside the main window
+        // 'touchstart' handler below, once activeTouches is up to date.)
+
+        function lerpAngle(a, b, t) {
+            let diff = (b - a) % (Math.PI * 2);
+            if (diff < -Math.PI) diff += Math.PI * 2;
+            if (diff > Math.PI) diff -= Math.PI * 2;
+            return a + diff * t;
+        }
+
+        const playerRadius = 0.45; 
+        const playerHeight = characterTotalHeight;
+
+        function resolveHorizontalCollisions(targetPos) {
+            for (let p of platforms) {
+                const minX = p.x - p.width / 2 - playerRadius;
+                const maxX = p.x + p.width / 2 + playerRadius;
+                const minZ = p.z - p.depth / 2 - playerRadius;
+                const maxZ = p.z + p.depth / 2 + playerRadius;
+
+                const pMinY = p.yBottom;
+                const pMaxY = p.yTop;
+                const playerMinY = targetPos.y;
+                const playerMaxY = targetPos.y + playerHeight;
+
+                if (playerMinY < pMaxY - 0.1 && playerMaxY > pMinY + 0.1) {
+                    if (targetPos.x > minX && targetPos.x < maxX && targetPos.z > minZ && targetPos.z < maxZ) {
+                        const overlapLeft = targetPos.x - minX;
+                        const overlapRight = maxX - targetPos.x;
+                        const overlapTop = targetPos.z - minZ;
+                        const overlapBottom = maxZ - targetPos.z;
+
+                        const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+
+                        if (minOverlap === overlapLeft) targetPos.x = minX;
+                        else if (minOverlap === overlapRight) targetPos.x = maxX;
+                        else if (minOverlap === overlapTop) targetPos.z = minZ;
+                        else if (minOverlap === overlapBottom) targetPos.z = maxZ;
+                    }
+                }
+            }
+        }
+
+        function getGroundHeightAt(px, pz, currentY) {
+            let highestGround = 0;
+
+            for (let p of platforms) {
+                const minX = p.x - p.width / 2 - 0.2; 
+                const maxX = p.x + p.width / 2 + 0.2;
+                const minZ = p.z - p.depth / 2 - 0.2;
+                const maxZ = p.z + p.depth / 2 + 0.2;
+
+                if (px >= minX && px <= maxX && pz >= minZ && pz <= maxZ) {
+                    if (currentY + 0.5 >= p.yTop) {
+                        if (p.yTop > highestGround) {
+                            highestGround = p.yTop;
+                        }
+                    }
+                }
+            }
+            return highestGround;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Normalize physics to a 60fps-equivalent step so movement, gravity and
+            // jumping feel the same regardless of the player's actual frame rate.
+            const dt60 = Math.min(physicsClock.getDelta(), 1 / 20) * 60;
+
+            let inputX = 0;
+            let inputZ = 0;
+
+            if (useMobileControls) {
+                if (Math.abs(joystickVector.x) > 0.1 || Math.abs(joystickVector.y) > 0.1) {
+                    let forwardX = Math.sin(cameraAzimuth);
+                    let forwardZ = Math.cos(cameraAzimuth);
+                    let rightX = Math.sin(cameraAzimuth + Math.PI / 2);
+                    let rightZ = Math.cos(cameraAzimuth + Math.PI / 2);
+
+                    inputX = joystickVector.y * forwardX + joystickVector.x * rightX;
+                    inputZ = joystickVector.y * forwardZ + joystickVector.x * rightZ;
+                }
+            } else {
+                let forwardX = Math.sin(cameraAzimuth);
+                let forwardZ = Math.cos(cameraAzimuth);
+                let rightX = Math.sin(cameraAzimuth + Math.PI / 2);
+                let rightZ = Math.cos(cameraAzimuth + Math.PI / 2);
+
+                let moveDirX = 0;
+                let moveDirZ = 0;
+
+                if (keys.w) { moveDirX -= forwardX; moveDirZ -= forwardZ; }
+                if (keys.s) { moveDirX += forwardX; moveDirZ += forwardZ; }
+                if (keys.a) { moveDirX -= rightX; moveDirZ -= rightZ; }
+                if (keys.d) { moveDirX += rightX; moveDirZ += rightZ; }
+
+                const len = Math.sqrt(moveDirX * moveDirX + moveDirZ * moveDirZ);
+                if (len > 0) {
+                    inputX = moveDirX / len; 
+                    inputZ = moveDirZ / len;
+                }
+            }
+
+            let isMoving = false;
+            if (inputX !== 0 || inputZ !== 0) {
+                const currentMoveSpeed = useMobileControls ? mobileMoveSpeed : moveSpeed;
+                avatarGroup.position.x += inputX * currentMoveSpeed * dt60;
+                avatarGroup.position.z += inputZ * currentMoveSpeed * dt60;
+
+                if (!shiftLockEnabled) {
+                    targetRotationY = Math.atan2(inputX, inputZ) + Math.PI;
+                }
+                isMoving = true;
+            }
+
+            if (shiftLockEnabled) {
+                // Roblox-style shift lock: the character always faces the same way the camera looks.
+                targetRotationY = cameraAzimuth;
+            }
+
+            resolveHorizontalCollisions(avatarGroup.position);
+
+            currentRotationY = lerpAngle(currentRotationY, targetRotationY, 0.25);
+            avatarGroup.rotation.y = currentRotationY;
+
+            const targetGround = getGroundHeightAt(avatarGroup.position.x, avatarGroup.position.z, avatarGroup.position.y);
+            const wasAboveGround = avatarGroup.position.y > targetGround;
+
+            if (wasAboveGround) {
+                // Fall faster than you rise - a heavier, snappier arc instead of a floaty one.
+                const appliedGravity = velocityY > 0 ? gravity : gravity * fallGravityMultiplier;
+                velocityY = Math.max(velocityY - appliedGravity * dt60, terminalVelocity);
+            }
+
+            avatarGroup.position.y += velocityY * dt60;
+
+            if (avatarGroup.position.y > targetGround) {
+                isJumping = true;
+            } else {
+                avatarGroup.position.y = targetGround;
+                velocityY = 0;
+                isJumping = false;
+            }
+
+            dirLight.position.set(avatarGroup.position.x + 30, avatarGroup.position.y + 60, avatarGroup.position.z + 30);
+            dirLight.target = avatarGroup;
+
+            const halfBase = baseplateSize / 2;
+            if (avatarGroup.position.x < -halfBase || avatarGroup.position.x > halfBase ||
+                avatarGroup.position.z < -halfBase || avatarGroup.position.z > halfBase ||
+                avatarGroup.position.y < -20) {
+                avatarGroup.position.set(0, 0, 0);
+                velocityY = 0;
+                isJumping = false;
+            }
+
+            if (isJumping) {
+                const armAngle = velocityY > 0 ? 1.4 : 0.0;
+                leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, armAngle, 0.2);
+                rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, armAngle, 0.2);
+                leftLegGroup.rotation.x = THREE.MathUtils.lerp(leftLegGroup.rotation.x, 0.2, 0.2);
+                rightLegGroup.rotation.x = THREE.MathUtils.lerp(rightLegGroup.rotation.x, -0.2, 0.2);
+            } else if (isMoving) {
+                walkCycle += 0.25 * dt60;
+                const legSwing = Math.sin(walkCycle) * 0.7;
+                const armSwing = Math.cos(walkCycle) * 0.6;
+                leftLegGroup.rotation.x = legSwing;
+                rightLegGroup.rotation.x = -legSwing;
+                leftArmGroup.rotation.x = armSwing;
+                rightArmGroup.rotation.x = -armSwing;
+            } else {
+                walkCycle = 0;
+                leftLegGroup.rotation.x = THREE.MathUtils.lerp(leftLegGroup.rotation.x, 0, 0.15);
+                rightLegGroup.rotation.x = THREE.MathUtils.lerp(rightLegGroup.rotation.x, 0, 0.15);
+                leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, 0, 0.15);
+                rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, 0, 0.15);
+            }
+
+            const targetCenterY = avatarGroup.position.y + characterTotalHeight * 0.55;
+            
+            const camX = avatarGroup.position.x + cameraDistance * Math.cos(cameraElevation) * Math.sin(cameraAzimuth);
+            const camY = targetCenterY + cameraDistance * Math.sin(cameraElevation);
+            const camZ = avatarGroup.position.z + cameraDistance * Math.cos(cameraElevation) * Math.cos(cameraAzimuth);
+
+            camera.position.set(camX, camY, camZ);
+            camera.lookAt(avatarGroup.position.x, targetCenterY, avatarGroup.position.z);
+            // Force the camera's world matrix to update right now instead of
+            // waiting for renderer.render() to do it. Without this, the speech
+            // bubbles below project using last frame's camera matrix, which is
+            // what made them lag/swim whenever the camera moved.
+            camera.updateMatrixWorld();
+
+            if (window.hexiMultiplayerFrame) {
+                window.hexiMultiplayerFrame(avatarGroup, isMoving, isJumping);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Loading screen: show for a moment, then fade into the game.
+        const loadingUsernameEl = document.getElementById('loading-username');
+        if (loadingUsernameEl) {
+            loadingUsernameEl.textContent = localStorage.getItem('hexi_username') || 'User';
+        }
+
+        setTimeout(() => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const loadingLogo = document.getElementById('loading-logo');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            if (loadingScreen) {
+                loadingScreen.classList.add('fade-out');
+                loadingScreen.remove();
+                if (loadingLogo) loadingLogo.remove();
+                if (loadingSpinner) loadingSpinner.remove();
+            }
+        }, 3800);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+    <script>
+        // --- MULTIPLAYER ---
+        // Live avatars + the "People" panel, powered by Supabase Realtime.
+        // One shared room for the baseplate: presence tells us who's here
+        // (and drives the People list), broadcast carries position updates
+        // so everyone's avatar moves for everyone else.
+        //
+        // Note: custom uploaded shirt images are NOT synced to other players
+        // (only your torso/leg colors are) — keeps the messages small and fast.
+        (function () {
+            try {
+                if (!window.supabase || !window.THREE) return;
+
+                const SUPABASE_URL = 'https://dsxnevzeknalqixismwm.supabase.co';
+                const SUPABASE_KEY = 'sb_publishable_r00WnLUimr1YkZa4XWivdw_w-axKrgY';
+                const ROOM_TOPIC = 'hexi-test-room';
+
+                const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+                // One random id per tab/session — that's who "we" are to everyone else.
+                const clientId = (window.crypto && crypto.randomUUID)
+                    ? crypto.randomUUID()
+                    : 'p-' + Math.random().toString(36).slice(2) + Date.now();
+
+                // IMPORTANT: tell Supabase to use our own clientId as the presence key.
+                // Without this, Supabase assigns its own random key to our connection,
+                // which never matches `clientId` in the `key === clientId` checks below —
+                // so our own presence gets treated as a separate ("cloned") player that
+                // never receives position updates and just stands still.
+                const channel = sb.channel(ROOM_TOPIC, {
+                    config: { presence: { key: clientId } }
+                });
+
+                function getLocalUsername() {
+                    return localStorage.getItem('hexi_username') || 'User';
+                }
+                function getLocalLook() {
+                    return {
+                        torso: localStorage.getItem('hexi_torso_color') || '#c9c9c9',
+                        legs: localStorage.getItem('hexi_legs_color') || '#7db32e',
+                        guest: localStorage.getItem('hexi_auth_type') === 'guest'
+                    };
+                }
+                // A persistent, per-browser id (separate from the display name,
+                // which can change) used to identify a client across visits.
+                function getLocalUserId() {
+                    let uid = localStorage.getItem('hexi_user_id');
+                    if (!uid) {
+                        uid = (window.crypto && crypto.randomUUID)
+                            ? crypto.randomUUID()
+                            : 'u-' + Math.random().toString(36).slice(2) + Date.now();
+                        localStorage.setItem('hexi_user_id', uid);
+                    }
+                    return uid;
+                }
+                function escapeHtml(str) {
+                    return String(str).replace(/[&<>"']/g, (c) => (
+                        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+                    ));
+                }
+                function disposeModel(model) {
+                    model.group.traverse((obj) => {
+                        if (obj.geometry) obj.geometry.dispose();
+                        if (obj.material) {
+                            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+                            else obj.material.dispose();
+                        }
+                    });
+                }
+
+                // remoteId -> { model, username, torsoColor, legsColor, uid, target, moving, jumping, walkCycle }
+                const remotePlayers = new Map();
+
+                function renderPeopleList() {
+                    const list = document.getElementById('leaderboard-list');
+                    if (!list) return;
+                    let html = '<div class="leaderboard-entry"><span class="leaderboard-name">'
+                        + escapeHtml(getLocalUsername()) + '</span><span class="leaderboard-value" id="leaderboard-value-local">' + partsAddedCount + '</span></div>';
+                    remotePlayers.forEach((entry) => {
+                        const nm = entry.username || 'User';
+                        html += '<div class="leaderboard-entry"><span class="leaderboard-name">' + escapeHtml(nm) + '</span><span class="leaderboard-value">0</span></div>';
+                    });
+                    list.innerHTML = html;
+                }
+                renderPeopleList();
+
+                function ensureRemotePlayer(id, meta) {
+                    let entry = remotePlayers.get(id);
+                    if (entry) return entry;
+                    const model = buildAvatarModel();
+                    const isGuest = !!(meta && meta.guest);
+                    applyAvatarLook(model, (meta && meta.torso) || '#c9c9c9', (meta && meta.legs) || '#7db32e', null, isGuest);
+                    model.group.position.set(0, 0, 0);
+                    // Don't add to the scene yet — we don't know their real position until
+                    // the first 'pos' broadcast arrives. Adding immediately is what caused
+                    // players to appear frozen at the origin and then slide/teleport into
+                    // place once the first update showed up.
+                    entry = {
+                        model,
+                        username: (meta && meta.username) || 'User',
+                        torsoColor: (meta && meta.torso) || '#c9c9c9',
+                        legsColor: (meta && meta.legs) || '#7db32e',
+                        isGuest: isGuest,
+                        uid: (meta && meta.uid) || null,
+                        target: { x: 0, y: 0, z: 0, ry: 0 },
+                        moving: false,
+                        jumping: false,
+                        walkCycle: 0,
+                        hasPosition: false
+                    };
+                    remotePlayers.set(id, entry);
+                    return entry;
+                }
+
+                function removeRemotePlayer(id) {
+                    const entry = remotePlayers.get(id);
+                    if (!entry) return;
+                    scene.remove(entry.model.group);
+                    disposeModel(entry.model);
+                    remotePlayers.delete(id);
+                    renderPeopleList();
+                    removeSpeechBubble(id);
+                }
+
+                // --- Speech bubbles that float above a player's head when they chat ---
+                const bubblesLayerEl = document.getElementById('speech-bubbles-layer');
+                const speechBubbles = new Map(); // id -> { el, visible, timeoutId }
+                const SPEECH_BUBBLE_MS = 5000;
+                const _bubbleVec = new THREE.Vector3();
+
+                function showSpeechBubble(id, text) {
+                    if (!bubblesLayerEl || !text) return;
+                    let entry = speechBubbles.get(id);
+                    if (!entry) {
+                        const el = document.createElement('div');
+                        el.className = 'speech-bubble';
+                        bubblesLayerEl.appendChild(el);
+                        entry = { el, visible: false, timeoutId: null };
+                        speechBubbles.set(id, entry);
+                    }
+                    entry.el.textContent = text;
+                    entry.visible = true;
+                    entry.el.classList.remove('offscreen');
+                    // Reflow so the fade-in transition plays even if it was already visible.
+                    requestAnimationFrame(() => entry.el.classList.add('visible'));
+                    clearTimeout(entry.timeoutId);
+                    entry.timeoutId = setTimeout(() => {
+                        entry.visible = false;
+                        entry.el.classList.remove('visible');
+                    }, SPEECH_BUBBLE_MS);
+                }
+
+                function removeSpeechBubble(id) {
+                    const entry = speechBubbles.get(id);
+                    if (!entry) return;
+                    clearTimeout(entry.timeoutId);
+                    entry.el.remove();
+                    speechBubbles.delete(id);
+                }
+
+                // Projects a world position (just above a player's head) to screen
+                // space and moves that player's bubble there, once per frame.
+                // Screen size is read once by the caller and passed in (reading
+                // clientWidth/clientHeight per-bubble forces a layout each time,
+                // which is what caused the stutter when several bubbles were on
+                // screen while the camera/avatar moved).
+                function updateSpeechBubblePosition(id, worldX, worldY, worldZ, w, h) {
+                    const entry = speechBubbles.get(id);
+                    if (!entry || !entry.visible) return;
+                    _bubbleVec.set(worldX, worldY, worldZ);
+                    _bubbleVec.project(camera);
+                    // Behind the camera — hide it instead of letting it flip to a
+                    // mirrored/garbage screen position.
+                    if (_bubbleVec.z > 1 || _bubbleVec.z < -1) {
+                        entry.el.classList.add('offscreen');
+                        return;
+                    }
+                    entry.el.classList.remove('offscreen');
+                    // Round to whole pixels — fractional left/top values were the
+                    // main cause of the jittery/glitchy look while moving.
+                    const screenX = Math.round((_bubbleVec.x * 0.5 + 0.5) * w);
+                    const screenY = Math.round((1 - (_bubbleVec.y * 0.5 + 0.5)) * h);
+                    entry.el.style.left = screenX + 'px';
+                    entry.el.style.top = screenY + 'px';
+                }
+
+                // --- Presence: who is in the room right now ---
+                channel.on('presence', { event: 'sync' }, () => {
+                    const state = channel.presenceState();
+                    const seen = new Set();
+                    Object.keys(state).forEach((key) => {
+                        if (key === clientId) return;
+                        const metas = state[key];
+                        const meta = metas[metas.length - 1];
+                        seen.add(key);
+                        const entry = ensureRemotePlayer(key, meta);
+                        entry.username = meta.username || entry.username;
+                        entry.torsoColor = meta.torso || entry.torsoColor;
+                        entry.legsColor = meta.legs || entry.legsColor;
+                        entry.isGuest = !!meta.guest;
+                        entry.uid = meta.uid || entry.uid;
+                        applyAvatarLook(entry.model, entry.torsoColor, entry.legsColor, null, entry.isGuest);
+                    });
+                    Array.from(remotePlayers.keys()).forEach((key) => {
+                        if (!seen.has(key)) removeRemotePlayer(key);
+                    });
+                    renderPeopleList();
+                });
+
+                channel.on('presence', { event: 'join' }, ({ key, newPresences }) => {
+                    if (key === clientId) return;
+                    const meta = newPresences[newPresences.length - 1];
+                    const entry = ensureRemotePlayer(key, meta);
+                    entry.username = meta.username || entry.username;
+                    entry.torsoColor = meta.torso || entry.torsoColor;
+                    entry.legsColor = meta.legs || entry.legsColor;
+                    entry.isGuest = !!meta.guest;
+                    entry.uid = meta.uid || entry.uid;
+                    applyAvatarLook(entry.model, entry.torsoColor, entry.legsColor, null, entry.isGuest);
+                    renderPeopleList();
+
+                    // Hand the parts we've placed to whoever just joined, so
+                    // they see blocks that existed before they connected.
+                    // (Every already-connected client does this, so the new
+                    // player ends up with everyone's parts, not just ours.)
+                    if (window.hexiGetLocalParts) {
+                        const myParts = window.hexiGetLocalParts();
+                        myParts.forEach((p) => {
+                            channel.send({ type: 'broadcast', event: 'part', payload: p });
+                        });
+                    }
+                });
+
+                channel.on('presence', { event: 'leave' }, ({ key }) => {
+                    removeRemotePlayer(key);
+                });
+
+                // --- Broadcast: a player placed a solid part ---
+                channel.on('broadcast', { event: 'part' }, ({ payload }) => {
+                    if (window.hexiReceivePart) window.hexiReceivePart(payload);
+                });
+
+                // --- Broadcast: live position/rotation updates ---
+                channel.on('broadcast', { event: 'pos' }, ({ payload }) => {
+                    if (!payload || payload.id === clientId) return;
+                    const entry = remotePlayers.get(payload.id);
+                    if (!entry) return;
+                    entry.target.x = payload.x;
+                    entry.target.y = payload.y;
+                    entry.target.z = payload.z;
+                    entry.target.ry = payload.ry;
+                    entry.moving = !!payload.moving;
+                    entry.jumping = !!payload.jumping;
+
+                    if (!entry.hasPosition) {
+                        // First real position we've heard for this player — snap
+                        // straight there (no lerp) and only now reveal them, so
+                        // they never visibly appear at the origin or slide into place.
+                        entry.model.group.position.set(payload.x, payload.y, payload.z);
+                        entry.model.group.rotation.y = payload.ry;
+                        scene.add(entry.model.group);
+                        entry.hasPosition = true;
+                    }
+                });
+
+                // --- Broadcast: avatar look changed (Avatar/Settings page) ---
+                channel.on('broadcast', { event: 'look' }, ({ payload }) => {
+                    if (!payload || payload.id === clientId) return;
+                    const entry = remotePlayers.get(payload.id);
+                    if (!entry) return;
+                    entry.torsoColor = payload.torso || entry.torsoColor;
+                    entry.legsColor = payload.legs || entry.legsColor;
+                    entry.isGuest = !!payload.guest;
+                    applyAvatarLook(entry.model, entry.torsoColor, entry.legsColor, null, entry.isGuest);
+                    renderPeopleList();
+                });
+
+                // --- Chat ---
+                const chatMessagesEl = document.getElementById('chat-messages');
+                const chatPanelEl = document.getElementById('chat-panel');
+                const chatToggleBtnEl = document.getElementById('chat-toggle-btn');
+                const MAX_CHAT_MESSAGES = 50;
+
+                // --- Chat filter ---
+                // Basic word-based profanity filter, applied to every message shown
+                // in the panel (both outgoing and incoming) so it can't be bypassed
+                // by talking to someone running an unfiltered/modified client.
+                const CHAT_FILTER_WORDS = [
+                    'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'cunt', 'dick',
+                    'piss', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'fag',
+                    'retard', 'rape'
+                ];
+                function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+                const chatFilterRegex = new RegExp(
+                    '\\b(' + CHAT_FILTER_WORDS.map(escapeRegExp).join('|') + ')\\b',
+                    'gi'
+                );
+                function filterChatText(text) {
+                    return text.replace(chatFilterRegex, (match) => '*'.repeat(match.length));
+                }
+
+                function appendChatMessage(username, text, torsoColor) {
+                    if (!chatMessagesEl) return;
+                    const row = document.createElement('div');
+                    row.className = 'chat-message';
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'chat-name';
+                    nameSpan.style.color = torsoColor || '#c9c9c9';
+                    nameSpan.textContent = username + ': ';
+                    row.appendChild(nameSpan);
+                    row.appendChild(document.createTextNode(filterChatText(text)));
+                    chatMessagesEl.appendChild(row);
+
+                    while (chatMessagesEl.children.length > MAX_CHAT_MESSAGES) {
+                        chatMessagesEl.removeChild(chatMessagesEl.firstChild);
+                    }
+                    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+                    if (!chatPanelEl.classList.contains('open')) {
+                        chatToggleBtnEl.classList.add('has-unread');
+                    }
+                }
+
+                channel.on('broadcast', { event: 'chat' }, ({ payload }) => {
+                    if (!payload || payload.id === clientId) return;
+                    const text = (payload.text || '').toString().slice(0, 200);
+                    if (!text.trim()) return;
+                    appendChatMessage(payload.username || 'User', text, payload.torso);
+                    showSpeechBubble(payload.id, filterChatText(text));
+                });
+
+                window.hexiSendChat = function (rawText) {
+                    const text = (rawText || '').toString().trim().slice(0, 200);
+                    if (!text) return;
+                    const username = getLocalUsername();
+                    const look = getLocalLook();
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'chat',
+                        payload: { id: clientId, username, text, torso: look.torso }
+                    });
+                    // Show our own message right away — Supabase broadcasts don't echo
+                    // back to the sender by default.
+                    appendChatMessage(username, text, look.torso);
+                    showSpeechBubble(clientId, filterChatText(text));
+                };
+
+                // Tells everyone else in the room a new solid part appeared.
+                window.hexiBroadcastPart = function (payload) {
+                    if (!payload) return;
+                    channel.send({ type: 'broadcast', event: 'part', payload });
+                };
+
+                channel.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        const look = getLocalLook();
+                        channel.track({ username: getLocalUsername(), torso: look.torso, legs: look.legs, guest: look.guest, uid: getLocalUserId() });
+                        // Fire our current position right away instead of waiting for the
+                        // throttled per-frame sender, so players already in the room see
+                        // us appear in the right spot immediately rather than at the origin.
+                        channel.send({
+                            type: 'broadcast',
+                            event: 'pos',
+                            payload: {
+                                id: clientId,
+                                x: avatarGroup.position.x,
+                                y: avatarGroup.position.y,
+                                z: avatarGroup.position.z,
+                                ry: avatarGroup.rotation.y,
+                                moving: false,
+                                jumping: false
+                            }
+                        });
+                    }
+                });
+
+                // Called by updateAvatarFromStorage() when the local player changes
+                // their name or look, so everyone else's view updates too.
+                window.hexiOnLookChanged = function () {
+                    const look = getLocalLook();
+                    channel.track({ username: getLocalUsername(), torso: look.torso, legs: look.legs, guest: look.guest, uid: getLocalUserId() });
+                    channel.send({ type: 'broadcast', event: 'look', payload: { id: clientId, torso: look.torso, legs: look.legs, guest: look.guest } });
+                    renderPeopleList();
+                };
+
+                // --- Called every frame from the main animate() loop ---
+                let lastSent = 0;
+                let lastSentX = null, lastSentZ = null, lastSentRy = null;
+                const SEND_INTERVAL_MS = 70;
+
+                window.hexiMultiplayerFrame = function (localAvatarGroup, isMoving, isJumping) {
+                    const now = performance.now();
+
+                    if (now - lastSent > SEND_INTERVAL_MS) {
+                        const x = localAvatarGroup.position.x, y = localAvatarGroup.position.y, z = localAvatarGroup.position.z;
+                        const ry = localAvatarGroup.rotation.y;
+                        const moved = lastSentX === null
+                            || Math.abs(x - lastSentX) > 0.01
+                            || Math.abs(z - lastSentZ) > 0.01
+                            || Math.abs(ry - lastSentRy) > 0.01
+                            || isMoving || isJumping;
+                        if (moved) {
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'pos',
+                                payload: { id: clientId, x, y, z, ry, moving: isMoving, jumping: isJumping }
+                            });
+                            lastSentX = x; lastSentZ = z; lastSentRy = ry;
+                        }
+                        lastSent = now;
+                    }
+
+                    remotePlayers.forEach((entry) => {
+                        const g = entry.model.group;
+                        g.position.x = THREE.MathUtils.lerp(g.position.x, entry.target.x, 0.4);
+                        g.position.y = THREE.MathUtils.lerp(g.position.y, entry.target.y, 0.4);
+                        g.position.z = THREE.MathUtils.lerp(g.position.z, entry.target.z, 0.4);
+
+                        let ryDiff = entry.target.ry - g.rotation.y;
+                        while (ryDiff > Math.PI) ryDiff -= Math.PI * 2;
+                        while (ryDiff < -Math.PI) ryDiff += Math.PI * 2;
+                        g.rotation.y += ryDiff * 0.25;
+
+                        const { leftLegGroup, rightLegGroup, leftArmGroup, rightArmGroup } = entry.model;
+                        if (entry.jumping) {
+                            leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, 1.4, 0.2);
+                            rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, 1.4, 0.2);
+                            leftLegGroup.rotation.x = THREE.MathUtils.lerp(leftLegGroup.rotation.x, 0.2, 0.2);
+                            rightLegGroup.rotation.x = THREE.MathUtils.lerp(rightLegGroup.rotation.x, -0.2, 0.2);
+                        } else if (entry.moving) {
+                            entry.walkCycle += 0.25;
+                            const legSwing = Math.sin(entry.walkCycle) * 0.7;
+                            const armSwing = Math.cos(entry.walkCycle) * 0.6;
+                            leftLegGroup.rotation.x = legSwing;
+                            rightLegGroup.rotation.x = -legSwing;
+                            leftArmGroup.rotation.x = armSwing;
+                            rightArmGroup.rotation.x = -armSwing;
+                        } else {
+                            entry.walkCycle = 0;
+                            leftLegGroup.rotation.x = THREE.MathUtils.lerp(leftLegGroup.rotation.x, 0, 0.15);
+                            rightLegGroup.rotation.x = THREE.MathUtils.lerp(rightLegGroup.rotation.x, 0, 0.15);
+                            leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, 0, 0.15);
+                            rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, 0, 0.15);
+                        }
+                    });
+
+                    // Keep any active speech bubbles pinned above their player's head.
+                    if (speechBubbles.size) {
+                        const bw = renderer.domElement.clientWidth;
+                        const bh = renderer.domElement.clientHeight;
+                        updateSpeechBubblePosition(
+                            clientId,
+                            localAvatarGroup.position.x,
+                            localAvatarGroup.position.y + characterTotalHeight + 0.35,
+                            localAvatarGroup.position.z,
+                            bw, bh
+                        );
+                        remotePlayers.forEach((entry, id) => {
+                            updateSpeechBubblePosition(
+                                id,
+                                entry.model.group.position.x,
+                                entry.model.group.position.y + characterTotalHeight + 0.35,
+                                entry.model.group.position.z,
+                                bw, bh
+                            );
+                        });
+                    }
+                };
+
+                // Best-effort: drop our presence immediately on the way out.
+                // Even if this never fires (crash/kill), Supabase notices the
+                // dropped websocket on its own shortly after and cleans it up
+                // (this is also what keeps the "playing now" count on the home
+                // page from getting stuck when someone's tab just disappears).
+                let hasLeftMultiplayer = false;
+                function leaveMultiplayer() {
+                    if (hasLeftMultiplayer) return;
+                    hasLeftMultiplayer = true;
+                    try {
+                        channel.untrack();
+                        sb.removeChannel(channel);
+                    } catch (e) {}
+                }
+                window.hexiLeaveMultiplayer = leaveMultiplayer;
+                window.addEventListener('pagehide', leaveMultiplayer);
+            } catch (err) {
+                console.warn('Hexi multiplayer failed to start:', err);
+            }
+        })();
+    </script>
+
+    <script>
+        // --- AFK / idle kick ---
+        // If the player doesn't touch the mouse, keyboard, or touchscreen for
+        // 15 minutes straight, show a blurred "kicked" overlay with a Leave
+        // button. Any activity resets the 15-minute timer.
+        (function () {
+            const IDLE_LIMIT_MS = 15 * 60 * 1000; // 15 minutes
+
+            const overlay = document.getElementById('afk-kick-overlay');
+            const leaveBtn = document.getElementById('afk-kick-leave-btn');
+
+            let idleTimer = null;
+            let kicked = false;
+
+            function showAfkKick() {
+                if (kicked) return;
+                kicked = true;
+                if (overlay) overlay.classList.add('show');
+                activityEvents.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+                // Drop multiplayer presence right away, same as actually leaving,
+                // so we vanish for other players and the live player count updates.
+                try {
+                    if (window.hexiLeaveMultiplayer) window.hexiLeaveMultiplayer();
+                } catch (e) {}
+            }
+
+            function resetIdleTimer() {
+                if (kicked) return;
+                if (idleTimer) clearTimeout(idleTimer);
+                idleTimer = setTimeout(showAfkKick, IDLE_LIMIT_MS);
+            }
+
+            const activityEvents = ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart', 'touchmove', 'pointerdown'];
+            activityEvents.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+
+            resetIdleTimer();
+
+            if (leaveBtn) {
+                leaveBtn.addEventListener('click', () => {
+                    window.location.href = 'index.html';
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
